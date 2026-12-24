@@ -46,9 +46,10 @@ jobs:
           $archive = Get-ChildItem .artifacts/releases -File | Where-Object { $_.Name -notlike '*.sha256' } | Select-Object -First 1
           ./scripts/Test-Package.ps1 -Archive $archive.FullName
       - name: Test evidence
-        if: always()
+        if: failure()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
+          retention-days: 5
           name: tests-${{ matrix.os }}
           path: |
             .artifacts/test-results
@@ -57,6 +58,7 @@ jobs:
       - name: Preview applications
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
+          retention-days: 5
           name: preview-${{ matrix.rid }}
           path: .artifacts/releases/*
           if-no-files-found: error

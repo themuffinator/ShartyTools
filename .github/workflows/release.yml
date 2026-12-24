@@ -21,6 +21,7 @@ concurrency:
 
 jobs:
   prepare:
+    timeout-minutes: 30
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.version.outputs.version }}
@@ -80,12 +81,14 @@ jobs:
           ./scripts/Test-Package.ps1 -Archive $archive.FullName
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
+          retention-days: 14
           name: release-${{ matrix.rid }}
           path: .artifacts/releases/*
           if-no-files-found: error
 
   release:
     needs: [prepare, build]
+    timeout-minutes: 180
     runs-on: ubuntu-latest
     permissions:
       contents: write
